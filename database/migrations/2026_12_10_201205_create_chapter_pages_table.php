@@ -11,10 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('chapter_pages', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+         Schema::create('chapter_pages', function (Blueprint $table) {
+       $table->id();
+       $table->foreignId('chapter_id')->constrained('chapters')->cascadeOnDelete();
+       $table->unsignedInteger('page_number');
+       $table->string('image_path');
+       $table->timestamps();
+
+       $table->unique(['chapter_id', 'page_number']);
+         });
     }
 
     /**
