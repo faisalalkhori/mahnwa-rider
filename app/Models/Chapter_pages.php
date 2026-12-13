@@ -10,11 +10,14 @@ class Chapter_pages extends Model
     protected $fillable = [
         'chapter_id',
         'page_number',
-        'image_path',
+        'image_url',
+        'width',
+        'height',
+        'image_path'
     ];
 
     public function chapter(): BelongsTo
     {
-        return $this->belongsTo(Chapters::class);
+        return $this->belongsTo(Chapters::class, 'chapter_id', 'chapter_id');
     }
 }
