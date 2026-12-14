@@ -11,7 +11,7 @@
 <body
     class="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col justify-between items-center px-5 pt-8 pb-12 antialiased selection:bg-zinc-700 selection:text-white">
 
-    {{-- Konten Utama (Lebih besar & agak ke atas) --}}
+    {{-- Konten Utama --}}
     <main class="w-full max-w-[540px] mt-4 sm:mt-8 flex flex-col items-center text-center">
         {{-- Avatar / Logo Bulat --}}
         <div
@@ -29,7 +29,6 @@
         <div class="w-full space-y-4 text-left">
             <a href="{{ route('manhwa.index') }}"
                 class="group relative overflow-hidden flex items-center justify-between w-full px-6 py-5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800/95 border border-zinc-800 hover:border-zinc-400/70 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/80 transition-all duration-200 ease-out">
-                {{-- Efek kilau lebih jelas menyapu saat hover --}}
                 <span
                     class="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/20 to-transparent"></span>
 
@@ -52,7 +51,6 @@
 
             <a href=""
                 class="group relative overflow-hidden flex items-center justify-between w-full px-6 py-5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800/95 border border-zinc-800 hover:border-zinc-400/70 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/80 transition-all duration-200 ease-out">
-                {{-- Efek kilau lebih jelas menyapu saat hover --}}
                 <span
                     class="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/20 to-transparent"></span>
 
@@ -75,7 +73,6 @@
 
             <a href=""
                 class="group relative overflow-hidden flex items-center justify-between w-full px-6 py-5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800/95 border border-zinc-800 hover:border-zinc-400/70 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/80 transition-all duration-200 ease-out">
-                {{-- Efek kilau lebih jelas menyapu saat hover --}}
                 <span
                     class="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/20 to-transparent"></span>
 
