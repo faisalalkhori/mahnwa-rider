@@ -11,13 +11,13 @@ use App\Http\Controllers\Admin\ManhwaAdminController;
 | Rute User / Publik
 |--------------------------------------------------------------------------
 */
-// Halaman Utama (Home / Discovery)
-Route::get('/', [ManhwaController::class, 'index'])->name('manhwa.index');
-
-// Halaman Portal / Welcome
-Route::get('/welcome', function () {
+// Halaman Utama (Portal / Welcome)
+Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
+
+// Halaman Katalog / Discovery Manhwa
+Route::get('/manhwa', [ManhwaController::class, 'index'])->name('manhwa.index');
 
 // Halaman Detail & Baca Chapter
 Route::get('/manhwa/{slug}', [ManhwaController::class, 'show'])->name('manhwa.show');
