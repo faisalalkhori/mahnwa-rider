@@ -66,7 +66,7 @@
             <div class="rounded-2xl bg-zinc-900/80 border border-zinc-800 p-6">
                 <h2 class="text-lg font-semibold text-white">Kontrol Scraper</h2>
                 <p class="text-sm text-zinc-400 mt-1">
-                    Jalankan sinkronisasi chapter untuk judul manhwa yang dipilih.
+                    Jalankan sinkronisasi chapter otomatis atau manual (berantai / daftar chapter ID).
                 </p>
 
                 <form method="POST" action="{{ route('admin.scrape') }}" class="mt-4 space-y-4">
@@ -77,9 +77,58 @@
                             class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-500 focus:outline-none px-4 py-2.5 text-sm text-white">
                             <option value="">-- Pilih Manhwa --</option>
                             @foreach ($manhwas ?? [] as $item)
-                                <option value="{{ $item->id }}">{{ $item->title }}</option>
+                                <option value="{{ $item->id }}" @selected(old('manhwa_id') == $item->id)>
+                                    {{ $item->title }}
+                                </option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-1.5">Mode Sinkronisasi</label>
+                        <select id="scrape-mode" name="mode"
+                            class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-500 focus:outline-none px-4 py-2.5 text-sm text-white">
+                            <option value="auto" @selected(old('mode', 'auto') === 'auto')>Otomatis (List API / Artisan)</option>
+                            <option value="chain" @selected(old('mode') === 'chain')>Berantai (prev / next dari Chapter ID awal)</option>
+                            <option value="ids" @selected(old('mode') === 'ids')>Daftar Chapter ID Manual</option>
+                        </select>
+                    </div>
+
+                    {{-- Input Mode Berantai --}}
+                    <div id="mode-chain-fields" class="space-y-3 rounded-xl bg-zinc-950/70 border border-zinc-800/90 p-3.5 hidden">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">Start Chapter ID</label>
+                            <input type="text" name="start_chapter_id" value="{{ old('start_chapter_id') }}"
+                                placeholder="Contoh: 7417091f-3cb1-4bc7-ba02-b04f58815662"
+                                class="w-full rounded-lg bg-zinc-900 border border-zinc-800 focus:border-zinc-500 focus:outline-none px-3 py-2 text-xs text-white">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1">Arah Rantai</label>
+                                <select name="direction"
+                                    class="w-full rounded-lg bg-zinc-900 border border-zinc-800 focus:border-zinc-500 focus:outline-none px-3 py-2 text-xs text-white">
+                                    <option value="prev" @selected(old('direction', 'prev') === 'prev')>Mundur (prev)</option>
+                                    <option value="next" @selected(old('direction') === 'next')>Maju (next)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-zinc-400 mb-1">Maks. Chapter</label>
+                                <input type="number" name="max_chapters" value="{{ old('max_chapters', 10) }}"
+                                    min="1" max="200"
+                                    class="w-full rounded-lg bg-zinc-900 border border-zinc-800 focus:border-zinc-500 focus:outline-none px-3 py-2 text-xs text-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Input Mode Daftar ID Manual --}}
+                    <div id="mode-ids-fields" class="space-y-2 rounded-xl bg-zinc-950/70 border border-zinc-800/90 p-3.5 hidden">
+                        <label class="block text-xs text-zinc-400">Chapter ID (pisahkan enter, koma, atau spasi)</label>
+                        <textarea name="chapter_ids" rows="3"
+                            placeholder="7417091f-3cb1-4bc7-ba02-b04f58815662
+3f3f8461-f84d-4f8b-93c7-960670e63a63"
+                            class="w-full rounded-lg bg-zinc-900 border border-zinc-800 focus:border-zinc-500 focus:outline-none px-3 py-2 text-xs text-white">{{ old('chapter_ids') }}</textarea>
                     </div>
 
                     <button type="submit"
@@ -156,6 +205,25 @@
         </div>
 
     </div>
+
+    <script>
+        (function () {
+            const modeSelect = document.getElementById('scrape-mode');
+            const chainFields = document.getElementById('mode-chain-fields');
+            const idsFields = document.getElementById('mode-ids-fields');
+
+            if (!modeSelect || !chainFields || !idsFields) return;
+
+            function toggleModeFields() {
+                const mode = modeSelect.value;
+                chainFields.classList.toggle('hidden', mode !== 'chain');
+                idsFields.classList.toggle('hidden', mode !== 'ids');
+            }
+
+            modeSelect.addEventListener('change', toggleModeFields);
+            toggleModeFields();
+        })();
+    </script>
 </body>
 
 </html>

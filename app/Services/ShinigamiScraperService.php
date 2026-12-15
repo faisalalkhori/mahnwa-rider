@@ -39,7 +39,27 @@ class ShinigamiScraperService
             throw new RuntimeException("Gagal mengambil daftar chapter. HTTP {$response->status()}");
         }
 
-        return data_get($response->json(), 'data', []);
+        $json = $response->json();
+
+        if (! is_array($json)) {
+            return [];
+        }
+
+        $data = data_get($json, 'data');
+
+        if (is_array($data)) {
+            if (array_is_list($data)) {
+                return $data;
+            }
+
+            foreach (['data', 'items', 'chapters'] as $key) {
+                if (isset($data[$key]) && is_array($data[$key])) {
+                    return $data[$key];
+                }
+            }
+        }
+
+        return [];
     }
 
     public function fetchChapterDetail(string $chapterId): array
@@ -136,5 +156,86 @@ class ShinigamiScraperService
         }
 
         return $synced;
+    }
+
+    /**
+     * @param  array<int, string>  $chapterIds
+     * @return array{synced: int, failed: array<int, array{chapter_id: string, error: string}>}
+     */
+    public function syncChapterIds(array $chapterIds, ?string $localManhwaId = null): array
+    {
+        $synced = 0;
+        $failed = [];
+
+        foreach ($chapterIds as $rawId) {
+            $chapterId = trim((string) $rawId);
+            if ($chapterId === '') {
+                continue;
+            }
+
+            try {
+                $this->syncChapter($chapterId, $localManhwaId);
+                $synced++;
+            } catch (\Throwable $e) {
+                $failed[] = [
+                    'chapter_id' => $chapterId,
+                    'error' => $e->getMessage(),
+                ];
+            }
+        }
+
+        return [
+            'synced' => $synced,
+            'failed' => $failed,
+        ];
+    }
+
+    /**
+     * @param  'prev'|'next'  $direction
+     * @return array{synced: int, last_chapter_id: ?string, failed: array<int, array{chapter_id: string, error: string}>}
+     */
+    public function syncChapterChain(
+        string $startChapterId,
+        string $direction = 'prev',
+        int $maxChapters = 10,
+        ?string $localManhwaId = null,
+        bool $includeStart = true
+    ): array {
+        $direction = $direction === 'next' ? 'next' : 'prev';
+        $nextKey = $direction === 'next' ? 'next_chapter_id' : 'prev_chapter_id';
+
+        $currentId = trim($startChapterId);
+        $visited = [];
+        $synced = 0;
+        $failed = [];
+        $firstIteration = true;
+
+        while ($currentId !== '' && $synced < $maxChapters && ! in_array($currentId, $visited, true)) {
+            $visited[] = $currentId;
+
+            try {
+                $chapter = $this->syncChapter($currentId, $localManhwaId);
+
+                if (! ($firstIteration && ! $includeStart)) {
+                    $synced++;
+                }
+
+                $currentId = (string) ($chapter->{$nextKey} ?? '');
+            } catch (\Throwable $e) {
+                $failed[] = [
+                    'chapter_id' => $currentId,
+                    'error' => $e->getMessage(),
+                ];
+                break;
+            }
+
+            $firstIteration = false;
+        }
+
+        return [
+            'synced' => $synced,
+            'last_chapter_id' => $currentId !== '' ? $currentId : null,
+            'failed' => $failed,
+        ];
     }
 }
