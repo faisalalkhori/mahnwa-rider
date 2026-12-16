@@ -8,6 +8,16 @@
     $firstChapter = $chapters->last();
     $latestChapter = $chapters->first();
     $formatCh = fn($num) => rtrim(rtrim((string) $num, '0'), '.');
+
+    $rawCover = trim((string) ($manhwa->cover_image ?? ''));
+
+    if ($rawCover === '') {
+        $coverUrl = null;
+    } elseif (preg_match('#^https?://#i', $rawCover)) {
+        $coverUrl = $rawCover;
+    } else {
+        $coverUrl = asset(ltrim($rawCover, '/'));
+    }
 @endphp
 
 <div class="relative min-h-screen pb-16"
@@ -19,9 +29,9 @@
 
     {{-- Blurred Backdrop Header --}}
     <div class="relative overflow-hidden border-b border-slate-800/80 bg-[#060913]">
-        @if($manhwa->cover_image)
+        @if($coverUrl)
             <div class="absolute inset-0 opacity-20 blur-2xl scale-110 pointer-events-none"
-                 style="background-image: url('{{ $manhwa->cover_image }}'); background-size: cover; background-position: center;">
+                 style="background-image: url('{{ $coverUrl }}'); background-size: cover; background-position: center;">
             </div>
         @endif
         <div class="absolute inset-0 bg-gradient-to-t from-[#060913] via-[#060913]/85 to-[#060913]/60"></div>
@@ -30,7 +40,7 @@
             {{-- Breadcrumb --}}
             <div class="mb-6">
                 <a href="{{ route('manhwa.index') }}"
-                   class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-sky-400 transition-colors">
+                   class="inline-flex items-center gap-2 text-base text-slate-400 hover:text-sky-400 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                     </svg>
@@ -40,19 +50,28 @@
 
             {{-- Main Info Grid --}}
             <div class="flex flex-col md:flex-row gap-6 md:gap-8 items-start">
-                {{-- Cover Poster --}}
-                <div class="w-44 sm:w-52 md:w-60 shrink-0 mx-auto md:mx-0">
+                {{-- Cover Poster & Bookmark Button --}}
+                <div class="w-44 sm:w-52 md:w-60 shrink-0 mx-auto md:mx-0 space-y-3">
                     <div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-slate-700/70 shadow-2xl shadow-sky-950/30 bg-slate-900">
-                        @if($manhwa->cover_image)
-                            <img src="{{ $manhwa->cover_image }}"
+                        @if($coverUrl)
+                            <img src="{{ $coverUrl }}"
                                  alt="{{ $manhwa->title }}"
                                  class="w-full h-full object-cover">
                         @else
-                            <div class="w-full h-full flex items-center justify-center p-4 text-center text-slate-400 text-sm font-semibold">
+                            <div class="w-full h-full flex items-center justify-center p-4 text-center text-slate-400 text-base font-semibold">
                                 {{ $manhwa->title }}
                             </div>
                         @endif
                     </div>
+
+                    <button type="button"
+                            class="w-full py-3 px-4 rounded-xl bg-slate-900/90 hover:bg-sky-500/15 text-slate-200 hover:text-sky-300 border border-slate-700/80 hover:border-sky-500/50 text-base font-semibold flex items-center justify-center gap-2.5 transition">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                        </svg>
+                        <span>Bookmark</span>
+                    </button>
                 </div>
 
                 {{-- Metadata & Sinopsis --}}
@@ -67,16 +86,16 @@
                                 default => 'bg-amber-500/15 text-amber-400 border-amber-500/30',
                             };
                         @endphp
-                        <span class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border {{ $badgeStyle }}">
+                        <span class="px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-wider border {{ $badgeStyle }}">
                             {{ $manhwa->status ?? 'Unknown' }}
                         </span>
 
-                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700/70">
+                        <span class="px-3 py-1 rounded-full text-sm font-medium bg-slate-800/90 text-slate-300 border border-slate-700/70">
                             {{ $chapters->count() }} Chapter
                         </span>
 
                         @if(isset($manhwa->views))
-                            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700/70">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium bg-slate-800/90 text-slate-300 border border-slate-700/70">
                                 {{ number_format($manhwa->views) }} Views
                             </span>
                         @endif
@@ -84,16 +103,16 @@
 
                     {{-- Title --}}
                     <div>
-                        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
+                        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
                             {{ $manhwa->title }}
                         </h1>
                         @if(!empty($manhwa->alternative_title))
-                            <p class="text-sm text-slate-400 mt-1">{{ $manhwa->alternative_title }}</p>
+                            <p class="text-base text-slate-400 mt-1.5">{{ $manhwa->alternative_title }}</p>
                         @endif
                     </div>
 
                     {{-- Author --}}
-                    <div class="text-sm text-slate-300">
+                    <div class="text-base text-slate-300">
                         <span class="text-slate-500">Penulis:</span>
                         <span class="font-medium text-sky-300">{{ $manhwa->author ?? 'Tidak diketahui' }}</span>
                     </div>
@@ -103,14 +122,14 @@
                         <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
                             @if($firstChapter)
                                 <a href="{{ route('manhwa.read', [$manhwa->slug, $firstChapter->chapter_number]) }}"
-                                   class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20">
+                                   class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-base transition shadow-lg shadow-sky-500/20">
                                     Baca Chapter {{ $formatCh($firstChapter->chapter_number) }}
                                 </a>
                             @endif
 
                             @if($latestChapter && $latestChapter->id !== $firstChapter?->id)
                                 <a href="{{ route('manhwa.read', [$manhwa->slug, $latestChapter->chapter_number]) }}"
-                                   class="px-5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-white font-medium text-sm border border-slate-700 transition">
+                                   class="px-5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-white font-medium text-base border border-slate-700 transition">
                                     Chapter Terbaru ({{ $formatCh($latestChapter->chapter_number) }})
                                 </a>
                             @endif
@@ -119,15 +138,15 @@
 
                     {{-- Synopsis --}}
                     <div class="pt-2">
-                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Sinopsis</h2>
-                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed"
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Sinopsis</h2>
+                        <p class="text-base sm:text-lg text-slate-300 leading-relaxed"
                            :class="expandedSynopsis ? '' : 'line-clamp-4'">
                             {{ $manhwa->synopsis ?? 'Belum ada sinopsis untuk manhwa ini.' }}
                         </p>
                         @if(strlen($manhwa->synopsis ?? '') > 260)
                             <button type="button"
                                     @click="expandedSynopsis = !expandedSynopsis"
-                                    class="mt-1.5 text-xs font-medium text-sky-400 hover:text-sky-300">
+                                    class="mt-1.5 text-sm font-medium text-sky-400 hover:text-sky-300">
                                 <span x-text="expandedSynopsis ? 'Sembunyikan' : 'Baca selengkapnya'"></span>
                             </button>
                         @endif
@@ -143,8 +162,8 @@
             {{-- Header & Controls --}}
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
                 <div>
-                    <h2 class="text-lg font-bold text-white">Daftar Chapter</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Total {{ $chapters->count() }} episode tersedia</p>
+                    <h2 class="text-xl font-bold text-white">Daftar Chapter</h2>
+                    <p class="text-sm text-slate-400 mt-0.5">Total {{ $chapters->count() }} episode tersedia</p>
                 </div>
 
                 <div class="flex items-center gap-2.5">
@@ -153,8 +172,8 @@
                         <input type="text"
                                x-model="search"
                                placeholder="Cari nomor chapter..."
-                               class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#060913] border border-slate-800 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500">
-                        <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                               class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#060913] border border-slate-800 text-base text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500">
+                        <svg class="w-4 h-4 text-slate-500 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
@@ -162,7 +181,7 @@
                     {{-- Sort Button --}}
                     <button type="button"
                             @click="sortOrder = sortOrder === 'desc' ? 'asc' : 'desc'"
-                            class="px-3.5 py-2 rounded-xl bg-[#060913] border border-slate-800 hover:border-sky-500/50 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition shrink-0">
+                            class="px-3.5 py-2.5 rounded-xl bg-[#060913] border border-slate-800 hover:border-sky-500/50 text-sm font-medium text-slate-300 flex items-center gap-1.5 transition shrink-0">
                         <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
                         </svg>
@@ -173,7 +192,7 @@
 
             {{-- Chapters Container --}}
             @if($chapters->isEmpty())
-                <div class="py-12 text-center text-slate-400 text-sm">
+                <div class="py-12 text-center text-slate-400 text-base">
                     Belum ada chapter yang diunggah untuk manhwa ini.
                 </div>
             @else
@@ -198,17 +217,17 @@
                            })()"
                            class="group flex items-center justify-between p-3.5 rounded-xl bg-[#060913]/80 hover:bg-sky-500/10 border border-slate-800/80 hover:border-sky-500/40 transition-all">
                             <div class="flex items-center gap-3.5 min-w-0">
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-900 group-hover:bg-sky-500/20 text-sky-400 font-semibold text-xs border border-slate-800 group-hover:border-sky-500/30 shrink-0">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-900 group-hover:bg-sky-500/20 text-sky-400 font-semibold text-sm border border-slate-800 group-hover:border-sky-500/30 shrink-0">
                                     Ch. {{ $cleanNumber }}
                                 </span>
-                                <span class="text-sm font-medium text-slate-200 group-hover:text-white truncate">
+                                <span class="text-base font-medium text-slate-200 group-hover:text-white truncate">
                                     {{ $chapter->title ?: 'Chapter ' . $cleanNumber }}
                                 </span>
                             </div>
 
                             <div class="flex items-center gap-3 shrink-0 ml-3">
                                 @if($chapter->created_at)
-                                    <span class="hidden sm:inline text-xs text-slate-500">
+                                    <span class="hidden sm:inline text-sm text-slate-500">
                                         {{ $chapter->created_at->diffForHumans() }}
                                     </span>
                                 @endif

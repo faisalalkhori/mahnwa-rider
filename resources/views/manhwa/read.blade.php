@@ -110,7 +110,7 @@
             class="fixed top-0 inset-x-0 z-50 bg-[#080d1a]/95 backdrop-blur-md border-b border-slate-800/80">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
 
-            {{-- Kiri: Tombol Back + Thumbnail Cover + Judul & Chapter --}}
+            {{-- Kiri: Tombol Back + Judul & Chapter --}}
             <div class="flex items-center gap-3 min-w-0">
                 <a href="{{ route('manhwa.show', $manhwa->slug) }}"
                    class="w-10 h-10 rounded-xl bg-[#0e1629] hover:bg-slate-800 border border-slate-800/90 flex items-center justify-center text-sky-400 transition shrink-0"
@@ -118,20 +118,6 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                </a>
-
-                {{-- Thumbnail Cover Manhwa --}}
-                <a href="{{ route('manhwa.show', $manhwa->slug) }}"
-                   class="w-10 h-10 rounded-xl overflow-hidden bg-slate-900 border border-slate-700/80 hover:border-sky-500/60 transition shrink-0">
-                    @if($manhwa->cover_image)
-                        <img src="{{ $manhwa->cover_image }}"
-                             alt="{{ $manhwa->title }}"
-                             class="w-full h-full object-cover">
-                    @else
-                        <div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-sky-400">
-                            MR
-                        </div>
-                    @endif
                 </a>
 
                 {{-- Judul Manhwa & Nomor Chapter --}}

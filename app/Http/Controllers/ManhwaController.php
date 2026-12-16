@@ -9,12 +9,14 @@ use Illuminate\View\View;
 
 class ManhwaController extends Controller
 {
+    // Halaman Index Manhwa
     public function index(Request $request): View
     {
         $query = Manhwa::query()->withCount('chapters');
 
         if ($request->filled('q')) {
             $search = $request->string('q');
+
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('alternative_title', 'like', "%{$search}%");
@@ -30,9 +32,18 @@ class ManhwaController extends Controller
         return view('manhwa.index', compact('manhwas'));
     }
 
-    /**
-     * Halaman detail manhwa dan daftar chapter.
-     */
+    // Halaman Komik
+    public function komik(): View
+    {
+        $manhwas = Manhwa::query()
+            ->withCount('chapters')
+            ->latest()
+            ->paginate(24);
+
+        return view('manhwa.komik', compact('manhwas'));
+    }
+
+    // Halaman Detail Manhwa
     public function show(string $slug): View
     {
         $manhwa = Manhwa::where('slug', $slug)
@@ -46,9 +57,7 @@ class ManhwaController extends Controller
         return view('manhwa.show', compact('manhwa'));
     }
 
-    /**
-     * Halaman reader untuk membaca panel chapter.
-     */
+    // Halaman Reader
     public function read(string $slug, string $chapterNumber): View
     {
         $manhwa = Manhwa::where('slug', $slug)->firstOrFail();
@@ -70,6 +79,11 @@ class ManhwaController extends Controller
             ->orderBy('chapter_number', 'asc')
             ->first();
 
-        return view('manhwa.read', compact('manhwa', 'chapter', 'prevChapter', 'nextChapter'));
+        return view('manhwa.read', compact(
+            'manhwa',
+            'chapter',
+            'prevChapter',
+            'nextChapter'
+        ));
     }
 }
