@@ -47,10 +47,18 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $refererPath = (string) parse_url((string) $request->headers->get('referer'), PHP_URL_PATH);
+        $fromAdminPanel = $request->input('redirect_to') !== 'reader'
+            && str_starts_with($refererPath, '/admin');
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+        if ($fromAdminPanel) {
+            return redirect()->route('admin.login');
+        }
+
+        return redirect()->route('manhwa.index');
     }
 }

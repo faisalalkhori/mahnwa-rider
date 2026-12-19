@@ -30,7 +30,8 @@
           settingsOpen: false,
           reportOpen: false,
           chapterSearch: '',
-          bookmarked: false,
+          bookmarked: @js($isBookmarked ?? false),
+          bookmarkLoading: false,
           copied: false,
           autoScrolling: false,
           scrollSpeed: 2,
@@ -38,22 +39,38 @@
           atBottom: false,
 
           init() {
-              const saved = JSON.parse(localStorage.getItem('mr_bookmarks') || '[]');
-              this.bookmarked = saved.includes('{{ $manhwa->slug }}');
               window.addEventListener('scroll', () => {
                   this.atBottom = (window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 300);
               });
           },
-          toggleBookmark() {
-              let saved = JSON.parse(localStorage.getItem('mr_bookmarks') || '[]');
-              if (this.bookmarked) {
-                  saved = saved.filter(s => s !== '{{ $manhwa->slug }}');
-                  this.bookmarked = false;
-              } else {
-                  saved.push('{{ $manhwa->slug }}');
-                  this.bookmarked = true;
+          async toggleBookmark() {
+              if (!@js(auth()->check())) {
+                  window.openLoginRequiredModal && window.openLoginRequiredModal();
+                  return;
               }
-              localStorage.setItem('mr_bookmarks', JSON.stringify(saved));
+              if (this.bookmarkLoading) return;
+              this.bookmarkLoading = true;
+              try {
+                  const res = await fetch('{{ route('bookmark.toggle') }}', {
+                      method: 'POST',
+                      headers: {
+                          'Content-Type': 'application/json',
+                          'Accept': 'application/json',
+                          'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                      },
+                      body: JSON.stringify({ manhwa_id: {{ $manhwa->id }} })
+                  });
+                  if (res.status === 401) {
+                      window.openLoginRequiredModal && window.openLoginRequiredModal();
+                      return;
+                  }
+                  if (res.ok) {
+                      const data = await res.json();
+                      this.bookmarked = Boolean(data.bookmarked);
+                  }
+              } finally {
+                  this.bookmarkLoading = false;
+              }
           },
           shareChapter() {
               navigator.clipboard.writeText(window.location.href);
@@ -407,6 +424,8 @@
 
         </div>
     </div>
+
+    @include('partials.login-required-modal')
 
 </body>
 </html>

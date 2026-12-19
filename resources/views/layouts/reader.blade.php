@@ -72,8 +72,8 @@
                     <a href="{{ route('manhwa.index') }}"
                         class="{{ request()->routeIs('manhwa.index') ? 'text-sky-400 border-b-2 border-sky-400 py-5' : 'text-slate-300 hover:text-sky-400 transition' }}">Home</a>
                     <a href="{{ route('komik.index') }}" class="text-slate-300 hover:text-sky-400 transition">Komik</a>
-                    <a href="{{ Route::has('library') ? route('library') : '#' }}"
-                        class="text-slate-300 hover:text-sky-400 transition">Pustaka</a>
+                    <a href="{{ route('library') }}"
+                        class="{{ request()->routeIs('library') ? 'text-sky-400 border-b-2 border-sky-400 py-5' : 'text-slate-300 hover:text-sky-400 transition' }}">Pustaka</a>
                     <a href="{{ Route::has('welcome') ? route('welcome') : url('/welcome') }}"
                         class="text-slate-300 hover:text-sky-400 transition">Portal</a>
                 </nav>
@@ -92,16 +92,65 @@
 
                     <!-- Menu Akun -->
                     @auth
-                        <a href="{{ Route::has('library') ? route('library') : '#' }}"
-                            class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 hover:border-sky-500/50 text-xs font-medium transition">
-                            <span
-                                class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold">
-                                {{ substr(auth()->user()->name, 0, 1) }}
-                            </span>
-                            <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
-                        </a>
+                        @php
+                            $currentUser = auth()->user();
+                            $isAdminUser = strtolower((string) $currentUser->email) === 'admin@manhwariders.admin';
+                        @endphp
+                        <div class="relative" x-data="{ profileOpen: false }" @click.outside="profileOpen = false" @keydown.escape.window="profileOpen = false">
+                            <button type="button"
+                                @click="profileOpen = !profileOpen"
+                                :aria-expanded="profileOpen"
+                                class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 hover:border-sky-500/50 text-xs font-medium transition cursor-pointer">
+                                <span
+                                    class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold uppercase">
+                                    {{ substr($currentUser->name, 0, 1) }}
+                                </span>
+                                <span class="hidden sm:inline max-w-[140px] truncate">{{ $currentUser->name }}</span>
+                                <svg class="w-3.5 h-3.5 text-slate-400 transition-transform" :class="{ 'rotate-180': profileOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div x-show="profileOpen"
+                                x-cloak
+                                x-transition
+                                class="absolute right-0 mt-2 w-60 rounded-2xl bg-[#0D1323] border border-slate-800 shadow-2xl shadow-black/60 py-2 z-50">
+                                <div class="px-4 py-2.5 border-b border-slate-800/80">
+                                    <p class="text-sm font-semibold text-white truncate">{{ $currentUser->name }}</p>
+                                    <p class="text-xs text-slate-400 truncate">{{ $currentUser->email }}</p>
+                                </div>
+
+                                @if ($isAdminUser)
+                                    <div class="py-1">
+                                        <a href="{{ route('admin.dashboard') }}"
+                                            class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800/70 hover:text-sky-400 transition">
+                                            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                                            </svg>
+                                            <span>Dashboard Admin</span>
+                                        </a>
+                                    </div>
+                                @endif
+
+                                <div class="border-t border-slate-800/80 pt-1">
+                                    <form method="POST" action="{{ route('admin.logout') }}">
+                                        @csrf
+                                        <input type="hidden" name="redirect_to" value="reader">
+                                        <button type="submit"
+                                            class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-400 hover:bg-red-950/40 hover:text-red-300 transition text-left cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            </svg>
+                                            <span>Keluar</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     @else
-                        <a href="{{ Route::has('login') ? route('login') : '#' }}"
+                        <a href="{{ Route::has('login') ? route('login') : route('admin.login') }}"
                             class="px-4 py-1.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-xs transition shadow-md shadow-sky-500/25">
                             Masuk
                         </a>
@@ -143,8 +192,8 @@
             <a href="{{ route('manhwa.index') }}" class="block py-1.5 text-sky-400 font-semibold">Home</a>
             <a href="{{ route('komik.index') }}" @click="mobileMenu = false"
                 class="block py-1.5 text-slate-300 hover:text-sky-400">Komik</a>
-            <a href="{{ Route::has('library') ? route('library') : '#' }}"
-                class="block py-1.5 text-slate-300 hover:text-sky-400">Pustaka</a>
+            <a href="{{ route('library') }}"
+                class="block py-1.5 {{ request()->routeIs('library') ? 'text-sky-400 font-semibold' : 'text-slate-300 hover:text-sky-400' }}">Pustaka</a>
             <a href="{{ Route::has('welcome') ? route('welcome') : url('/welcome') }}"
                 class="block py-1.5 text-slate-300 hover:text-sky-400">Portal</a>
         </div>
@@ -165,6 +214,8 @@
             <p class="text-[11px] text-slate-600 pt-2">© {{ date('Y') }} Manhwa Riders. All rights reserved.</p>
         </div>
     </footer>
+
+    @include('partials.login-required-modal')
 
 </body>
 

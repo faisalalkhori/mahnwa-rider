@@ -64,14 +64,32 @@
                         @endif
                     </div>
 
-                    <button type="button"
-                            class="w-full py-3 px-4 rounded-xl bg-slate-900/90 hover:bg-sky-500/15 text-slate-200 hover:text-sky-300 border border-slate-700/80 hover:border-sky-500/50 text-base font-semibold flex items-center justify-center gap-2.5 transition">
-                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
-                        </svg>
-                        <span>Bookmark</span>
-                    </button>
+                    @auth
+                        <form method="POST" action="{{ route('bookmark.toggle') }}">
+                            @csrf
+                            <input type="hidden" name="manhwa_id" value="{{ $manhwa->id }}">
+                            <button type="submit"
+                                    class="w-full py-3 px-4 rounded-xl border text-base font-semibold flex items-center justify-center gap-2.5 transition cursor-pointer {{ ($isBookmarked ?? false) ? 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/50' : 'bg-slate-900/90 hover:bg-sky-500/15 text-slate-200 hover:text-sky-300 border-slate-700/80 hover:border-sky-500/50' }}">
+                                <svg class="w-5 h-5 shrink-0 {{ ($isBookmarked ?? false) ? 'text-sky-400' : '' }}"
+                                     fill="{{ ($isBookmarked ?? false) ? 'currentColor' : 'none' }}"
+                                     stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                                </svg>
+                                <span>{{ ($isBookmarked ?? false) ? 'Tersimpan di Pustaka' : 'Bookmark' }}</span>
+                            </button>
+                        </form>
+                    @else
+                        <button type="button"
+                                onclick="window.openLoginRequiredModal && window.openLoginRequiredModal()"
+                                class="w-full py-3 px-4 rounded-xl bg-slate-900/90 hover:bg-sky-500/15 text-slate-200 hover:text-sky-300 border border-slate-700/80 hover:border-sky-500/50 text-base font-semibold flex items-center justify-center gap-2.5 transition cursor-pointer">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                            </svg>
+                            <span>Bookmark</span>
+                        </button>
+                    @endauth
                 </div>
 
                 {{-- Metadata & Sinopsis --}}

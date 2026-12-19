@@ -23,4 +23,9 @@ class Manhwa extends Model
     {
         return $this->hasMany(Chapters::class);
     }
+
+    public function bookmarks(): HasMany
+    {
+        return $this->hasMany(Bookmark::class);
+    }
 }

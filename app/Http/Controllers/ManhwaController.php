@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bookmark;
 use App\Models\Chapters;
 use App\Models\Manhwa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ManhwaController extends Controller
@@ -54,7 +56,11 @@ class ManhwaController extends Controller
 
         $manhwa->increment('views');
 
-        return view('manhwa.show', compact('manhwa'));
+        $isBookmarked = Auth::check() && Bookmark::where('user_id', Auth::id())
+            ->where('manhwa_id', $manhwa->id)
+            ->exists();
+
+        return view('manhwa.show', compact('manhwa', 'isBookmarked'));
     }
 
     // Halaman Reader
@@ -79,11 +85,16 @@ class ManhwaController extends Controller
             ->orderBy('chapter_number', 'asc')
             ->first();
 
+        $isBookmarked = Auth::check() && Bookmark::where('user_id', Auth::id())
+            ->where('manhwa_id', $manhwa->id)
+            ->exists();
+
         return view('manhwa.read', compact(
             'manhwa',
             'chapter',
             'prevChapter',
-            'nextChapter'
+            'nextChapter',
+            'isBookmarked'
         ));
     }
 }

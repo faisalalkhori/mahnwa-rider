@@ -2,6 +2,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BookmarkController;
 use App\Http\Controllers\ManhwaController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -27,6 +28,16 @@ Route::get('/manhwa/{slug}', [ManhwaController::class, 'show'])
 // Halaman Baca Chapter
 Route::get('/manhwa/{slug}/chapter/{chapterNumber}', [ManhwaController::class, 'read'])
     ->name('manhwa.read');
+
+// Halaman Pustaka (Bisa diakses guest & auth)
+Route::get('/pustaka', [BookmarkController::class, 'index'])
+    ->name('library');
+
+// Bookmark Toggle (Wajib Login)
+Route::middleware(['auth'])->group(function () {
+    Route::post('/bookmark/toggle', [BookmarkController::class, 'toggle'])
+        ->name('bookmark.toggle');
+});
 
 // Rute Admin
 Route::prefix('admin')->name('admin.')->group(function () {
