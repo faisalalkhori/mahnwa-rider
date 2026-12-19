@@ -6,9 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Manhwa;
 use App\Services\ShinigamiScraperService;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class ManhwaAdminController extends Controller
@@ -17,70 +15,21 @@ class ManhwaAdminController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
-            'cover_url' => ['nullable', 'url', 'max:500'],
         ]);
 
-        // Pastikan slug selalu valid dan unik
-        $baseSlug = Str::slug($validated['title']);
-        if ($baseSlug === '') {
-            $baseSlug = 'manhwa-' . Str::lower(Str::random(6));
-        }
-
-        $slug = $baseSlug;
-        $counter = 2;
-        while (Manhwa::where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $counter;
-            $counter++;
-        }
-
-        $coverImage = null;
-        if ($request->hasFile('cover_file')) {
-            $coverImage = $this->saveCoverFile($request->file('cover_file'), $slug);
-        } elseif (! empty($validated['cover_url'])) {
-            $coverImage = trim($validated['cover_url']);
-        }
+        $slug = Str::slug($validated['title']);
 
         Manhwa::create([
             'title' => $validated['title'],
             'slug' => $slug,
-            'cover_image' => $coverImage,
         ]);
 
         return back()->with('status', 'Manhwa "' . $validated['title'] . '" berhasil ditambahkan.');
     }
 
-    public function updateCover(Request $request, Manhwa $manhwa)
-    {
-        $validated = $request->validate([
-            'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
-            'cover_url' => ['nullable', 'url', 'max:500'],
-        ]);
-
-        if ($request->hasFile('cover_file')) {
-            $this->deleteLocalCover($manhwa->cover_image);
-
-            $coverPath = $this->saveCoverFile($request->file('cover_file'), $manhwa->slug);
-            $manhwa->update(['cover_image' => $coverPath]);
-
-            return back()->with('status', 'Cover untuk "' . $manhwa->title . '" berhasil diperbarui.');
-        }
-
-        if (! empty($validated['cover_url'])) {
-            $this->deleteLocalCover($manhwa->cover_image);
-
-            $manhwa->update(['cover_image' => trim($validated['cover_url'])]);
-
-            return back()->with('status', 'URL cover untuk "' . $manhwa->title . '" berhasil diperbarui.');
-        }
-
-        return back()->withErrors(['cover_file' => 'Pilih file gambar atau masukkan URL cover terlebih dahulu.']);
-    }
-
     public function destroy(Manhwa $manhwa)
     {
         $title = $manhwa->title;
-        $this->deleteLocalCover($manhwa->cover_image);
         $manhwa->delete();
 
         return back()->with('status', 'Manhwa "' . $title . '" berhasil dihapus.');
@@ -131,53 +80,10 @@ class ManhwaAdminController extends Controller
             );
         }
 
-        $params = array_filter([
+        Artisan::call('scrape:shinigami', [
             'slug' => $manhwa->slug,
-            '--manhwa-id' => $localManhwaId,
-            '--manga' => config("shinigami.manga_map.{$manhwa->slug}") ?: null,
         ]);
 
-        $exitCode = Artisan::call('scrape:shinigami', $params);
-        $output = trim(Artisan::output());
-
-        if ($exitCode !== 0) {
-            return back()->withErrors([
-                'scrape' => $output !== ''
-                    ? "Scrape otomatis untuk \"{$manhwa->title}\" gagal: {$output}"
-                    : "Scrape otomatis untuk \"{$manhwa->title}\" gagal dijalankan.",
-            ]);
-        }
-
-        return back()->with(
-            'status',
-            $output !== ''
-                ? "Proses scrape otomatis untuk \"{$manhwa->title}\" selesai: {$output}"
-                : 'Proses scrape otomatis untuk "' . $manhwa->title . '" selesai dijalankan.'
-        );
-    }
-
-    private function saveCoverFile(UploadedFile $file, string $slug): string
-    {
-        $destination = public_path('images/covers');
-        if (! File::isDirectory($destination)) {
-            File::makeDirectory($destination, 0755, true);
-        }
-
-        $filename = $slug . '-' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move($destination, $filename);
-
-        return 'images/covers/' . $filename;
-    }
-
-    private function deleteLocalCover(?string $coverPath): void
-    {
-        if (! $coverPath || preg_match('#^https?://#i', $coverPath)) {
-            return;
-        }
-
-        $fullPath = public_path(ltrim($coverPath, '/'));
-        if (File::exists($fullPath)) {
-            File::delete($fullPath);
-        }
+        return back()->with('status', 'Proses scrape untuk "' . $manhwa->title . '" selesai dijalankan.');
     }
 }
